@@ -3,6 +3,23 @@
 This repository contains the full workflow used to differentiate bovine tissues
 (bone, bone marrow, fat, muscle) from their Raman spectra.
 
+## About
+
+- **Goal**: provide a reproducible pipeline that starts with raw spectra from a
+  fiber-optic Raman probe and ends with interpretable tissue classification
+  models suitable for publication-grade analysis.
+- **Dataset**: curated spectra from healthy ex vivo bovine tissues, organized by
+  tissue type and sample, with preprocessing scripts to recreate the cleaned
+  dataset under `data/processed/`.
+- **Methods**: combines robust preprocessing (smoothing, baseline correction,
+  normalization) with classical ML (logistic regression, SVM, random forest) and
+  modern deep learning (1D CNN) workflows.
+- **Interpretability**: emphasizes feature-importance exports, coefficient maps,
+  and confusion-matrix summaries so the Raman shifts driving predictions remain
+  transparent.
+- **Reproducibility**: ships conda environment specs, configurable path blocks,
+  and documentation describing how to rerun each stage end-to-end.
+
 ---
 ## 1. Data Preparation Pipeline
 
