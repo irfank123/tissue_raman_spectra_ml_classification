@@ -9,8 +9,9 @@ This repository contains the full workflow used to differentiate bovine tissues
   fiber-optic Raman probe and ends with interpretable tissue classification
   models suitable for publication-grade analysis.
 - **Dataset**: curated spectra from healthy ex vivo bovine tissues, organized by
-  tissue type and sample, with preprocessing scripts to recreate the cleaned
-  dataset under `data/processed/`.
+  tissue type and sample, distributed only in their already-preprocessed format
+  under `data/`. Converting raw probe exports into this layout requires external
+  baseline-correction tooling that is not bundled here.
 - **Methods**: combines robust preprocessing (smoothing, baseline correction,
   normalization) with classical ML (logistic regression, SVM, random forest) and
   modern deep learning (1D CNN) workflows.
@@ -21,26 +22,22 @@ This repository contains the full workflow used to differentiate bovine tissues
   and documentation describing how to rerun each stage end-to-end.
 
 ---
-## 1. Data Preparation Pipeline
+## 1. Data Requirements
 
-The raw exports from the fiber-optic Raman probe pass through three stages.
+To respect licensing obligations, the raw-to-clean preprocessing scripts are not
+redistributed here. Prepare your spectra using the BubbleFill baseline
+correction (via the ORPL GUI referenced in the paper) or an equivalent method,
+then export them as CSV files shaped like:
 
-1. **Pre-baseline processing (`preprocessing/pipelines/data_preprocess_before_baseline.py`)**
-   - Organizes spectra by tissue/sample.
-   - Applies smoothing (Savitzky–Golay, LOWESS, Gaussian, or mean filtering from `preprocessing/smoothing/`).
-   - Handles cosmic-ray removal and wavelength alignment.
+```
+data/<Tissue>/Sample <N>/<Tissue>_sample<N>_<spectrum>.csv
+```
 
-2. **Baseline correction (`preprocessing/baseline/Raman_baseline_correction.py`)**
-   - Uses a BubbleFill-inspired algorithm to remove fluorescence background.
-   - Truncates spectra to the fingerprint region (≈350–1900 cm⁻¹).
-
-3. **Post-baseline processing (`preprocessing/pipelines/data_process_afterbaseline.py`)**
-   - Normalizes the corrected spectra.
-   - Renames files with a consistent schema (`<tissue>_<sample>_<spectrum>.csv`).
-   - Exports the clean dataset directly to `data/processed/<Tissue>/Sample N/`.
-
-Everything under `data/processed/` (the tissue folders) is ready for model
-training. If you have fresh raw spectra, rerun the scripts in this order.
+Each CSV should contain wavenumber / intensity columns within the fingerprint
+region (~350–1900 cm⁻¹) and be normalized before training. Once your dataset
+matches this structure, the modeling workflows below can be run without further
+modification. Remember to cite the ORPL BubbleFill tool or any other
+preprocessing utilities you rely on.
 
 ---
 ## 2. Modeling Workflows
@@ -82,7 +79,7 @@ models/
 2. Open the script you want to run and update the `CONFIG['paths']` block:
    ```python
    "paths": {
-       "data": "data/processed",
+       "data": "data",
        "results_base": "/absolute/path/where/outputs/should/go"
    }
    ```
